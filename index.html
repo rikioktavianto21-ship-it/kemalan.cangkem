@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kemalan Cangkem - Voice Over AI Indonesia & Jawa Tulen</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            400: '#38bdf8',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                            900: '#0c4a6e',
+                        },
+                        javaGold: {
+                            400: '#facc15',
+                            500: '#eab308',
+                            600: '#ca8a04',
+                            800: '#854d0e',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+        @keyframes pulse-subtle {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.85; transform: scale(1.02); }
+        }
+        .animate-subtle {
+            animation: pulse-subtle 3s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans min-h-screen flex flex-col selection:bg-brand-500 selection:text-white">
+
+    <!-- Header / Navbar -->
+    <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur-md sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-600 to-cyan-500 flex items-center justify-center shadow-lg shadow-brand-500/20 text-white">
+                    <i class="fa-solid fa-microphone-lines text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg text-slate-100 tracking-tight flex items-center space-x-2">
+                        <span>Kemalan Cangkem</span>
+                        <span class="text-[10px] bg-brand-500/20 text-brand-400 px-2 py-0.5 rounded-full border border-brand-500/30">AI Pro</span>
+                    </h1>
+                    <p class="text-xs text-slate-400">Studio Voice Over AI Indonesia & Jawa Tulen</p>
+                </div>
+            </div>
+            <div class="flex items-center space-x-3">
+                <button onclick="clearAllData()" class="text-xs text-slate-400 hover:text-rose-400 bg-slate-800/80 hover:bg-slate-800 px-3 py-1.5 rounded-lg border border-slate-700/50 transition flex items-center space-x-1.5">
+                    <i class="fa-solid fa-trash-can"></i>
+                    <span class="hidden sm:inline">Reset Sesi</span>
+                </button>
+                <div class="h-5 w-px bg-slate-800"></div>
+                <div class="flex items-center space-x-2 text-xs text-emerald-400 bg-emerald-500/10 px-3 py-1.5 rounded-lg border border-emerald-500/20">
+                    <div id="statusPulse" class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></div>
+                    <span class="font-medium">API Siap</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+        <!-- Left Column: Controls & Text Input -->
+        <div class="lg:col-span-7 flex flex-col space-y-5">
+            
+            <!-- Mode Selector Tabs -->
+            <div class="bg-slate-900 p-1.5 rounded-2xl border border-slate-800 grid grid-cols-2 gap-1 shadow-sm">
+                <button id="tabSingle" onclick="switchMode('single')" class="py-2.5 px-4 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center space-x-2 bg-brand-600 text-white shadow-md shadow-brand-600/20">
+                    <i class="fa-solid fa-microphone"></i>
+                    <span>Tunggal (Monolog)</span>
+                </button>
+                <button id="tabMulti" onclick="switchMode('multi')" class="py-2.5 px-4 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center space-x-2 text-slate-400 hover:text-slate-200">
+                    <i class="fa-solid fa-users"></i>
+                    <span>Multi-Speaker (Dialog)</span>
+                </button>
+            </div>
+
+            <!-- Voice & Persona Configuration Card -->
+            <div class="bg-slate-900 rounded-2xl p-5 border border-slate-800 shadow-xl space-y-4">
+                <div class="flex items-center justify-between border-b border-slate-800/60 pb-3">
+                    <h2 class="text-sm font-semibold text-slate-200 flex items-center space-x-2">
+                        <i class="fa-solid fa-sliders text-brand-400"></i>
+                        <span>Pengaturan Suara & Karakter</span>
+                    </h2>
+                    <span class="text-xs text-slate-400">Gemini 2.5 Flash TTS</span>
+                </div>
+
+                <!-- Single Voice Config -->
+                <div id="singleConfig" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Pilih Suara (Voice)</label>
+                        <select id="voiceSelect" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs text-slate-200 focus:outline-none focus:border-brand-500 transition">
+                            <option value="Kore">Kore (Wanita - Lembut & Profesional)</option>
+                            <option value="Puck">Puck (Pria - Ceria & Energik)</option>
+                            <option value="Fenrir">Fenrir (Pria - Berat & Tegas)</option>
+                            <option value="Zephyr">Zephyr (Wanita - Tenang & Anggun)</option>
+                            <option value="Charon">Charon (Pria - Berwibawa & Dalam)</option>
+                            <option value="Aoede">Aoede (Wanita - Ramah & Ceria)</option>
+                            <option value="Orus">Orus (Pria - Santai & Gaul)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Persona / Gaya Bicara</label>
+                        <select id="personaSelect" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs text-slate-200 focus:outline-none focus:border-brand-500 transition">
+                            <option value="normal">Natural & Profesional</option>
+                            <option value="jawa_khas">Orang Jawa Asli (Medok Khas, Ramah)</option>
+                            <option value="ghibah">Ghibah / Rasan-Rasan (Bisik-Bisik Bergosip Kepo)</option>
+                            <option value="misuh">Misuh / Kasar Jowo (Emosi & Nyelekit)</option>
+                            <option value="semangat">Semangat / Content Creator Hype</option>
+                            <option value="santai">Santai / Ngobrol Santai (Woles)</option>
+                            <option value="serius">Formal / Berita</option>
+                            <option value="bisnis">Marketing / Promosi Bisnis</option>
+                            <option value="sedih">Dramatis / Galau</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Multi-Speaker Config Info -->
+                <div id="multiConfig" class="hidden space-y-2">
+                    <p class="text-xs text-slate-400">Gunakan format <code class="text-brand-400 bg-slate-950 px-1.5 py-0.5 rounded">Nama: Teks percakapan</code> di kotak teks di bawah. Setiap baris untuk pembicara berbeda.</p>
+                    <div class="flex flex-wrap gap-2 pt-1">
+                        <button onclick="insertDialogueTemplate()" class="text-[11px] bg-slate-800 hover:bg-slate-700 text-brand-300 px-3 py-1.5 rounded-lg border border-slate-700 transition flex items-center space-x-1.5">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i>
+                            <span>Sisipkan Contoh Dialog Jawa</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Quick Prompts / Presets -->
+                <div>
+                    <span class="block text-[11px] font-medium text-slate-400 mb-2">Preset Cepat Teks:</span>
+                    <div class="flex flex-wrap gap-1.5">
+                        <button onclick="setPreset('intro_jawa')" class="text-xs bg-slate-950 hover:bg-slate-800 text-slate-300 px-3 py-1.5 rounded-lg border border-slate-800 transition">Sugeng Rawuh</button>
+                        <button onclick="setPreset('preset_ghibah')" class="text-xs bg-slate-950 hover:bg-slate-800 text-pink-300 px-3 py-1.5 rounded-lg border border-pink-900/50 transition">Preset Ghibah</button>
+                        <button onclick="setPreset('misuh_jowo')" class="text-xs bg-slate-950 hover:bg-slate-800 text-rose-300 px-3 py-1.5 rounded-lg border border-rose-900/50 transition">Preset Misuh Jos</button>
+                        <button onclick="setPreset('iklan_bisnis')" class="text-xs bg-slate-950 hover:bg-slate-800 text-slate-300 px-3 py-1.5 rounded-lg border border-slate-800 transition">Promo Produk</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Text Input Card -->
+            <div class="bg-slate-900 rounded-2xl p-5 border border-slate-800 shadow-xl flex flex-col">
+                <div class="flex items-center justify-between mb-2">
+                    <label for="voiceText" class="text-sm font-semibold text-slate-200 flex items-center space-x-2">
+                        <i class="fa-solid fa-pen-to-square text-brand-400"></i>
+                        <span>Naskah Voice Over / Dialog</span>
+                    </label>
+                    <div class="flex items-center space-x-3">
+                        <button onclick="aiEnhanceText()" class="text-xs text-brand-400 hover:text-brand-300 flex items-center space-x-1 bg-brand-500/10 hover:bg-brand-500/20 px-2.5 py-1 rounded-lg transition border border-brand-500/20">
+                            <i class="fa-solid fa-sparkles"></i>
+                            <span>Sempurnakan AI</span>
+                        </button>
+                        <span id="charCount" class="text-xs text-slate-400">0 karakter</span>
+                    </div>
+                </div>
+
+                <textarea id="voiceText" rows="6" oninput="updateCharCount()" 
+                    class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-brand-500 transition resize-y leading-relaxed"
+                    placeholder="Ketik naskah suara Anda di sini... Contoh: 'Halo lur, sugeng rawuh di channel Kemalan Cangkem! Hari ini kita bakal bahas topik yang seru banget...'"></textarea>
+
+                <!-- Jarak Presisi antara Teks dan Tombol Generate -->
+                <div class="mt-4">
+                    <button onclick="generateVoiceOver()" id="generateBtn" 
+                        class="w-full bg-gradient-to-r from-brand-600 to-cyan-600 hover:from-brand-500 hover:to-cyan-500 text-white font-semibold py-3.5 px-6 rounded-xl shadow-lg shadow-brand-600/25 transition flex items-center justify-center space-x-2.5 text-sm active:scale-[0.99]">
+                        <i id="generateIcon" class="fa-solid fa-wand-magic-sparkles text-base"></i>
+                        <span id="generateText">Hasilkan Audio Suara</span>
+                    </button>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Right Column: Audio Preview, Visualizer & Saved History -->
+        <div class="lg:col-span-5 flex flex-col space-y-5">
+            
+            <!-- Result & Player Card -->
+            <div class="bg-slate-900 rounded-2xl p-5 border border-slate-800 shadow-xl flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between border-b border-slate-800/60 pb-3 mb-4">
+                        <h2 class="text-sm font-semibold text-slate-200 flex items-center space-x-2">
+                            <i class="fa-solid fa-headphones text-brand-400"></i>
+                            <span>Hasil Audio Pemutar</span>
+                        </h2>
+                        <span id="audioBadge" class="text-[10px] bg-slate-800 text-slate-400 px-2.5 py-0.5 rounded-full border border-slate-700">Belum ada audio</span>
+                    </div>
+
+                    <!-- Audio Visualizer Simulation -->
+                    <div class="bg-slate-950 rounded-xl p-4 border border-slate-800/80 flex flex-col items-center justify-center h-32 relative overflow-hidden mb-4">
+                        <div id="visualizerBars" class="flex items-center justify-center space-x-1.5 h-16 w-full">
+                            <div class="w-1.5 bg-slate-800 rounded-full h-4 transition-all duration-300"></div>
+                            <div class="w-1.5 bg-slate-800 rounded-full h-8 transition-all duration-300"></div>
+                            <div class="w-1.5 bg-slate-800 rounded-full h-12 transition-all duration-300"></div>
+                            <div class="w-1.5 bg-slate-800 rounded-full h-16 transition-all duration-300"></div>
+                            <div class="w-1.5 bg-slate-800 rounded-full h-10 transition-all duration-300"></div>
+                            <div class="w-1.5 bg-slate-800 rounded-full h-14 transition-all duration-300"></div>
+                            <div class="w-1.5 bg-slate-800 rounded-full h-8 transition-all duration-300"></div>
+                            <div class="w-1.5 bg-slate-800 rounded-full h-6 transition-all duration-300"></div>
+                            <div class="w-1.5 bg-slate-800 rounded-full h-12 transition-all duration-300"></div>
+                        </div>
+                        <div id="playerPlaceholder" class="absolute inset-0 flex flex-col items-center justify-center bg-slate-950/90 text-slate-500 text-xs space-y-1">
+                            <i class="fa-solid fa-volume-high text-xl mb-1 text-slate-600"></i>
+                            <span>Audio akan muncul di sini setelah dihasilkan</span>
+                        </div>
+                    </div>
+
+                    <!-- Audio Element -->
+                    <audio id="audioPlayer" class="w-full hidden" controls></audio>
+                </div>
+
+                <!-- Download & Actions Bar -->
+                <div id="actionButtons" class="grid grid-cols-2 gap-3 mt-4 pt-4 border-t border-slate-800/60 opacity-50 pointer-events-none">
+                    <button id="playBtn" onclick="togglePlayAudio()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium py-2.5 px-4 rounded-xl text-xs transition flex items-center justify-center space-x-2 border border-slate-700">
+                        <i id="playIcon" class="fa-solid fa-play"></i>
+                        <span id="playText">Putar Audio</span>
+                    </button>
+                    <button id="downloadBtn" onclick="downloadAudio()" class="bg-brand-600 hover:bg-brand-500 text-white font-medium py-2.5 px-4 rounded-xl text-xs transition flex items-center justify-center space-x-2 shadow-md shadow-brand-600/20">
+                        <i class="fa-solid fa-download"></i>
+                        <span>Unduh MP3</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Saved History Card (Persistent Storage) -->
+            <div class="bg-slate-900 rounded-2xl p-5 border border-slate-800 shadow-xl flex-1 flex flex-col">
+                <div class="flex items-center justify-between border-b border-slate-800/60 pb-3 mb-3">
+                    <h2 class="text-sm font-semibold text-slate-200 flex items-center space-x-2">
+                        <i class="fa-solid fa-clock-rotate-left text-brand-400"></i>
+                        <span>Riwayat Tersimpan</span>
+                    </h2>
+                    <span id="historyCount" class="text-xs text-slate-400">0 item</span>
+                </div>
+
+                <div id="historyList" class="flex-1 overflow-y-auto max-h-60 space-y-2.5 pr-1">
+                    <div class="text-center py-8 text-slate-500 text-xs">
+                        <i class="fa-regular fa-folder-open text-2xl mb-2 text-slate-600"></i>
+                        <p>Belum ada riwayat suara tersimpan.</p>
+                        <p class="text-[10px] text-slate-600 mt-0.5">Hasil generate otomatis tersimpan aman di browser Anda.</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-800/80 bg-slate-950 py-4 mt-auto text-center text-xs text-slate-500">
+        <p>&copy; 2026 Kemalan Cangkem Voice AI Studio. Didukung oleh Gemini 2.5 Flash TTS.</p>
+    </footer>
+
+    <!-- Toast Notifications Container -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col space-y-2 pointer-events-none"></div>
+
+    <!-- Application Script Logic -->
+    <script>
+        const apiKey = ""; // Provided at runtime
+        let currentMode = 'single';
+        let lastAudioBlob = null;
+        let lastAudioUrl = null;
+        let savedHistory = [];
+
+        window.addEventListener('DOMContentLoaded', () => {
+            loadHistoryFromStorage();
+            updateCharCount();
+        });
+
+        function switchMode(mode) {
+            currentMode = mode;
+            const tabSingle = document.getElementById('tabSingle');
+            const tabMulti = document.getElementById('tabMulti');
+            const singleConfig = document.getElementById('singleConfig');
+            const multiConfig = document.getElementById('multiConfig');
+            const textarea = document.getElementById('voiceText');
+
+            if (mode === 'single') {
+                tabSingle.className = "py-2.5 px-4 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center space-x-2 bg-brand-600 text-white shadow-md shadow-brand-600/20";
+                tabMulti.className = "py-2.5 px-4 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center space-x-2 text-slate-400 hover:text-slate-200";
+                singleConfig.classList.remove('hidden');
+                multiConfig.classList.add('hidden');
+                textarea.placeholder = "Ketik naskah suara Anda di sini... Contoh: 'Halo lur, sugeng rawuh di channel Kemalan Cangkem! Hari ini kita bakal bahas topik yang seru banget...'";
+            } else {
+                tabMulti.className = "py-2.5 px-4 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center space-x-2 bg-brand-600 text-white shadow-md shadow-brand-600/20";
+                tabSingle.className = "py-2.5 px-4 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center space-x-2 text-slate-400 hover:text-slate-200";
+                multiConfig.classList.remove('hidden');
+                singleConfig.classList.add('hidden');
+                textarea.placeholder = "Pujo: Halo, piye kabare lur?\nTuti: Alhamdulillah apik, kowe piye?\nPujo: Waduh, mantap tenan iki!";
+            }
+        }
+
+        function updateCharCount() {
+            const text = document.getElementById('voiceText').value;
+            document.getElementById('charCount').innerText = `${text.length} karakter`;
+        }
+
+        function setPreset(type) {
+            const textarea = document.getElementById('voiceText');
+            if (type === 'intro_jawa') {
+                textarea.value = "Sugeng rawuh para pamirsa sedaya ing channel Kemalan Cangkem. Pinarak lenggah rumiyin, kopi dicolok sithik, monggo disimak.";
+                switchMode('single');
+            } else if (type === 'preset_ghibah') {
+                textarea.value = "Eh sst... kowe wes krungu durung lur? Jarene si inem wingi tuku motor baru kasil utang tangga sebelah, ih genah tenan gayane ra gelem ngaku!";
+                switchMode('single');
+                document.getElementById('personaSelect').value = 'ghibah';
+                document.getElementById('voiceSelect').value = 'Kore';
+            } else if (type === 'misuh_jowo') {
+                textarea.value = "Asu tenan kowe ki! Ra gelem diomongi malah cangkeme Nylekit koyo wedhus gembel! Ndang ndang omah, ndak tak untal cangkeme!";
+                switchMode('single');
+                document.getElementById('personaSelect').value = 'misuh';
+            } else if (type === 'iklan_bisnis') {
+                textarea.value = "Wah, lur! Arep golek produk berkualitas tapi murah meriah? Ning kene panggonane! Dijamin jos gandos, garansi saklawase!";
+                switchMode('single');
+            }
+            updateCharCount();
+            showToast("Preset berhasil dimuat!", "success");
+        }
+
+        function insertDialogueTemplate() {
+            const textarea = document.getElementById('voiceText');
+            textarea.value = "Bambang: Wah, udan deres tenan iki lur, enake ngopi ngendi ya?\nSiti: Ning warung mbok dar ae, ono wedang jahe panas.\nBambang: Wah ide bagus, monggo langsung meluncur!";
+            updateCharCount();
+            showToast("Template dialog Jawa disisipkan!", "success");
+        }
+
+        async function aiEnhanceText() {
+            const textarea = document.getElementById('voiceText');
+            const currentText = textarea.value.trim();
+            if (!currentText) {
+                showToast("Ketik naskah terlebih dahulu untuk disempurnakan AI.", "warning");
+                return;
+            }
+
+            showToast("Menyempurnakan naskah dengan AI...", "info");
+            
+            const persona = document.getElementById('personaSelect').value;
+            let promptModifier = "Perbaiki dan sempurnakan naskah voice over berikut agar terdengar natural dan menarik:";
+            if (persona === 'ghibah') {
+                promptModifier = "Ubah naskah berikut menjadi gaya perempuan bergosip atau rasan-rasan tetangga yang berbisik-bisik, penuh rasa penasaran (kepo), dan intonasi ngegosip yang khas:";
+            } else if (persona === 'misuh') {
+                promptModifier = "Ubah naskah berikut menjadi gaya umpatan khas Jawa (misuh/kasar) yang sangat ekspresif, emosional, dan nyelekit khas tetangga ngamuk:";
+            }
+
+            const prompt = `${promptModifier}\n\n"${currentText}"`;
+            
+            try {
+                let enhanced = await callGeminiText(prompt);
+                if (enhanced) {
+                    textarea.value = enhanced.replace(/^["']|["']$/g, '');
+                    updateCharCount();
+                    showToast("Naskah berhasil disempurnakan AI!", "success");
+                }
+            } catch (err) {
+                showToast("Gagal menyempurnakan naskah.", "error");
+            }
+        }
+
+        async function callGeminiText(promptText, retries = 5, delay = 1000) {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+            const payload = {
+                contents: [{ parts: [{ text: promptText }] }],
+                systemInstruction: { parts: [{ text: "Anda adalah asisten kreatif spesialis pembuat naskah voice-over dan dialog berbahasa Indonesia dan Jawa tulen." }] }
+            };
+
+            for (let i = 0; i < retries; i++) {
+                try {
+                    const response = await fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (!response.ok) throw new Error('API error');
+                    const data = await response.json();
+                    return data.candidates?.[0]?.content?.parts?.[0]?.text;
+                } catch (e) {
+                    if (i === retries - 1) throw e;
+                    await new Promise(res => setTimeout(res, delay * Math.pow(2, i)));
+                }
+            }
+        }
+
+        async function generateVoiceOver() {
+            const text = document.getElementById('voiceText').value.trim();
+            if (!text) {
+                showToast("Mohon masukkan naskah suara terlebih dahulu.", "warning");
+                return;
+            }
+
+            setLoading(true);
+            showToast("Memproses sintesis suara AI...", "info");
+
+            let voiceName = document.getElementById('voiceSelect').value;
+            let persona = document.getElementById('personaSelect').value;
+
+            let speechPrefix = "Say cheerfully: ";
+            if (persona === 'jawa_khas') speechPrefix = "Say with a warm, friendly Javanese accent: ";
+            else if (persona === 'ghibah') speechPrefix = "Say in a gossipy, whispering, highly curious and chatty tone like a woman gossiping with neighbors: ";
+            else if (persona === 'misuh') speechPrefix = "Say angrily, aggressively with intense Javanese cursing emotion and loud tone: ";
+            else if (persona === 'semangat') speechPrefix = "Say enthusiastically and hyped: ";
+            else if (persona === 'santai') speechPrefix = "Say in a casual, relaxed tone: ";
+            else if (persona === 'serius') speechPrefix = "Say professionally and formally: ";
+            else if (persona === 'bisnis') speechPrefix = "Say persuasively like a commercial promoter: ";
+            else if (persona === 'sedih') speechPrefix = "Say in a dramatic, melancholic tone: ";
+
+            let fullPrompt = speechPrefix + text;
+
+            try {
+                const audioBlob = await callGeminiTTS(fullPrompt, voiceName);
+                if (audioBlob) {
+                    lastAudioBlob = audioBlob;
+                    lastAudioUrl = URL.createObjectURL(audioBlob);
+                    
+                    const player = document.getElementById('audioPlayer');
+                    player.src = lastAudioUrl;
+                    player.classList.remove('hidden');
+
+                    document.getElementById('playerPlaceholder').classList.add('hidden');
+                    document.getElementById('audioBadge').innerText = "Siap Diputar";
+                    document.getElementById('audioBadge').className = "text-[10px] bg-emerald-500/20 text-emerald-400 px-2.5 py-0.5 rounded-full border border-emerald-500/30";
+                    
+                    document.getElementById('actionButtons').classList.remove('opacity-50', 'pointer-events-none');
+
+                    saveToHistory({
+                        id: Date.now(),
+                        text: text.substring(0, 60) + (text.length > 60 ? '...' : ''),
+                        fullText: text,
+                        voice: voiceName,
+                        persona: persona,
+                        date: new Date().toLocaleString('id-ID'),
+                        blobUrl: lastAudioUrl
+                    });
+
+                    showToast("Audio suara berhasil dihasilkan!", "success");
+                }
+            } catch (err) {
+                console.error(err);
+                showToast("Gagal menghasilkan audio. Silakan coba lagi.", "error");
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        async function callGeminiTTS(promptText, voiceName, retries = 5, delay = 1000) {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${apiKey}`;
+            const payload = {
+                contents: [{ parts: [{ text: promptText }] }],
+                generationConfig: {
+                    responseModalities: ["AUDIO"],
+                    speechConfig: {
+                        voiceConfig: {
+                            prebuiltVoiceConfig: { voiceName: voiceName }
+                        }
+                    }
+                }
+            };
+
+            for (let i = 0; i < retries; i++) {
+                try {
+                    const response = await fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (!response.ok) throw new Error('TTS API error');
+                    const data = await response.json();
+                    
+                    const inlineData = data.candidates?.[0]?.content?.parts?.[0]?.inlineData;
+                    if (!inlineData || !inlineData.data) throw new Error('No audio data returned');
+
+                    const pcmBase64 = inlineData.data;
+                    const mimeType = inlineData.mimeType || "audio/L16;rate=24000";
+                    
+                    let sampleRate = 24000;
+                    const match = mimeType.match(/rate=(\d+)/);
+                    if (match) sampleRate = parseInt(match[1]);
+
+                    const pcmBuffer = base64ToArrayBuffer(pcmBase64);
+                    const wavBuffer = pcmToWav(pcmBuffer, sampleRate);
+                    return new Blob([wavBuffer], { type: 'audio/wav' });
+                } catch (e) {
+                    if (i === retries - 1) throw e;
+                    await new Promise(res => setTimeout(res, delay * Math.pow(2, i)));
+                }
+            }
+        }
+
+        function base64ToArrayBuffer(base64) {
+            const binaryString = atob(base64);
+            const len = binaryString.length;
+            const bytes = new Uint8Array(len);
+            for (let i = 0; i < len; i++) {
+                bytes[i] = binaryString.charCodeAt(i);
+            }
+            return bytes.buffer;
+        }
+
+        function pcmToWav(pcmBuffer, sampleRate) {
+            const pcmData = new Int16Array(pcmBuffer);
+            const wavDataSize = pcmData.length * 2;
+            const header = new ArrayBuffer(44);
+            const view = new DataView(header);
+
+            function writeString(view, offset, string) {
+                for (let i = 0; i < string.length; i++) {
+                    view.setUint8(offset + i, string.charCodeAt(i));
+                }
+            }
+
+            writeString(view, 0, 'RIFF');
+            view.setUint32(4, 36 + wavDataSize, true);
+            writeString(view, 8, 'WAVE');
+            writeString(view, 12, 'fmt ');
+            view.setUint32(16, 16, true);
+            view.setUint16(20, 1, true);
+            view.setUint16(22, 1, true);
+            view.setUint32(24, sampleRate, true);
+            view.setUint32(28, sampleRate * 2, true);
+            view.setUint16(32, 2, true);
+            view.setUint16(34, 16, true);
+            writeString(view, 36, 'data');
+            view.setUint32(40, wavDataSize, true);
+
+            const wavBuffer = new Uint8Array(44 + wavDataSize);
+            wavBuffer.set(new Uint8Array(header), 0);
+            wavBuffer.set(new Uint8Array(pcmBuffer), 44);
+            return wavBuffer.buffer;
+        }
+
+        function togglePlayAudio() {
+            const player = document.getElementById('audioPlayer');
+            const playIcon = document.getElementById('playIcon');
+            const playText = document.getElementById('playText');
+
+            if (player.paused) {
+                player.play();
+                playIcon.className = "fa-solid fa-pause";
+                playText.innerText = "Jeda Audio";
+            } else {
+                player.pause();
+                playIcon.className = "fa-solid fa-play";
+                playText.innerText = "Putar Audio";
+            }
+
+            player.onended = () => {
+                playIcon.className = "fa-solid fa-play";
+                playText.innerText = "Putar Audio";
+            };
+        }
+
+        function downloadAudio() {
+            if (!lastAudioUrl) return;
+            const a = document.createElement('a');
+            a.href = lastAudioUrl;
+            a.download = `KemalanCangkem_VoiceOver_${Date.now()}.wav`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            showToast("Audio berhasil diunduh!", "success");
+        }
+
+        function setLoading(isLoading) {
+            const btn = document.getElementById('generateBtn');
+            const icon = document.getElementById('generateIcon');
+            const text = document.getElementById('generateText');
+
+            if (isLoading) {
+                btn.disabled = true;
+                btn.classList.add('opacity-75', 'cursor-not-allowed');
+                icon.className = "fa-solid fa-spinner fa-spin text-base";
+                text.innerText = "Sedang Meracik Suara...";
+                document.getElementById('statusPulse').className = 'w-2.5 h-2.5 rounded-full bg-amber-500 animate-ping';
+            } else {
+                btn.disabled = false;
+                btn.classList.remove('opacity-75', 'cursor-not-allowed');
+                icon.className = "fa-solid fa-wand-magic-sparkles text-base";
+                text.innerText = "Hasilkan Audio Suara";
+                document.getElementById('statusPulse').className = 'w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse';
+            }
+        }
+
+        function saveToHistory(item) {
+            savedHistory.unshift(item);
+            if (savedHistory.length > 20) savedHistory.pop();
+            
+            try {
+                const serializable = savedHistory.map(h => ({
+                    id: h.id,
+                    text: h.text,
+                    fullText: h.fullText,
+                    voice: h.voice,
+                    persona: h.persona,
+                    date: h.date
+                }));
+                localStorage.setItem('kemalan_cangkem_history', JSON.stringify(serializable));
+            } catch (e) {
+                console.error("Storage error", e);
+            }
+            renderHistory();
+        }
+
+        function loadHistoryFromStorage() {
+            try {
+                const data = localStorage.getItem('kemalan_cangkem_history');
+                if (data) {
+                    savedHistory = JSON.parse(data);
+                    renderHistory();
+                }
+            } catch (e) {
+                console.error("Load storage error", e);
+            }
+        }
+
+        function renderHistory() {
+            const container = document.getElementById('historyList');
+            document.getElementById('historyCount').innerText = `${savedHistory.length} item`;
+
+            if (savedHistory.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-8 text-slate-500 text-xs">
+                        <i class="fa-regular fa-folder-open text-2xl mb-2 text-slate-600"></i>
+                        <p>Belum ada riwayat suara tersimpan.</p>
+                        <p class="text-[10px] text-slate-600 mt-0.5">Hasil generate otomatis tersimpan aman di browser Anda.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = savedHistory.map(item => `
+                <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3 flex flex-col space-y-2 hover:border-slate-700 transition">
+                    <div class="flex items-start justify-between">
+                        <p class="text-xs text-slate-200 font-medium line-clamp-2 leading-relaxed">"${item.text}"</p>
+                        <span class="text-[10px] bg-brand-500/10 text-brand-400 px-2 py-0.5 rounded border border-brand-500/20 whitespace-nowrap ml-2">${item.voice}</span>
+                    </div>
+                    <div class="flex items-center justify-between text-[10px] text-slate-400 pt-1 border-t border-slate-900">
+                        <span>${item.date}</span>
+                        <div class="flex items-center space-x-2">
+                            <button onclick="replaysItem(${item.id})" class="hover:text-brand-400 flex items-center space-x-1 transition">
+                                <i class="fa-solid fa-rotate-right"></i>
+                                <span>Putar Ulang</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        async function replaysItem(id) {
+            const item = savedHistory.find(h => h.id === id);
+            if (!item) return;
+
+            document.getElementById('voiceText').value = item.fullText;
+            document.getElementById('voiceSelect').value = item.voice;
+            updateCharCount();
+            
+            showToast(`Memuat ulang naskah: "${item.text}"`, "info");
+            await generateVoiceOver();
+        }
+
+        function clearAllData() {
+            if (confirm("Apakah Anda yakin ingin menghapus semua riwayat sesi?")) {
+                savedHistory = [];
+                localStorage.removeItem('kemalan_cangkem_history');
+                renderHistory();
+                showToast("Sesi berhasil direset.", "success");
+            }
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+
+            let icon = 'fa-circle-info text-brand-400';
+            if (type === 'success') icon = 'fa-circle-check text-emerald-400';
+            else if (type === 'error') icon = 'fa-circle-xmark text-rose-400';
+            else if (type === 'warning') icon = 'fa-triangle-exclamation text-amber-400';
+
+            toast.className = 'pointer-events-auto flex items-center space-x-2 bg-slate-900 border border-slate-700 text-slate-100 text-xs px-4 py-3 rounded-xl shadow-2xl transition-all duration-300 transform translate-y-2 opacity-0';
+            toast.innerHTML = `<i class="fa-solid ${icon} text-sm"></i> <span>${message}</span>`;
+
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            }, 10);
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+    </script>
+</body>
+</html>
